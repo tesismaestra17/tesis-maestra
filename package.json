@@ -1,0 +1,11 @@
+{
+  "name": "tesis-maestra-web",
+  "version": "1.0.0",
+  "description": "Landing page TesisMaestra · BSP Strategic Partners",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
