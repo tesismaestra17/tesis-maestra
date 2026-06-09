@@ -7,6 +7,7 @@ const PORT = process.env.PORT || 3000;
 const STATIC_FILES = {
   '/sitemap.xml': { file: 'sitemap.xml', type: 'application/xml' },
   '/robots.txt':  { file: 'robots.txt',  type: 'text/plain' },
+  '/googled6fa72802e8d544a.html': { file: 'googled6fa72802e8d544a.html', type: 'text/html' },
 };
 
 const SECURITY_HEADERS = {
