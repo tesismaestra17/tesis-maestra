@@ -4,18 +4,43 @@ const path = require('path');
 
 const PORT = process.env.PORT || 3000;
 
+const SECURITY_HEADERS = {
+  'Content-Type': 'text/html; charset=utf-8',
+  'Cache-Control': 'public, max-age=3600',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'X-XSS-Protection': '1; mode=block',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Content-Security-Policy': [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data: https:",
+    "connect-src 'self'",
+    "frame-ancestors 'none'",
+    "form-action 'self' https://wa.me",
+    "base-uri 'self'"
+  ].join('; '),
+};
+
 const server = http.createServer((req, res) => {
+  // Bloquear métodos no permitidos
+  if (!['GET', 'HEAD'].includes(req.method)) {
+    res.writeHead(405, { 'Allow': 'GET, HEAD', ...SECURITY_HEADERS });
+    res.end();
+    return;
+  }
+
   const filePath = path.join(__dirname, 'index.html');
-  fs.readFile(filePath, 'utf8', (err, data) => {
+  fs.readFile(filePath, (err, data) => {
     if (err) {
-      res.writeHead(500, { 'Content-Type': 'text/plain' });
-      res.end('Error al cargar la página');
+      res.writeHead(500, { 'Content-Type': 'text/plain', 'X-Content-Type-Options': 'nosniff' });
+      res.end('Servicio no disponible');
       return;
     }
-    res.writeHead(200, {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600'
-    });
+    res.writeHead(200, SECURITY_HEADERS);
     res.end(data);
   });
 });
