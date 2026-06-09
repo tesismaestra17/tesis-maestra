@@ -4,6 +4,11 @@ const path = require('path');
 
 const PORT = process.env.PORT || 3000;
 
+const STATIC_FILES = {
+  '/sitemap.xml': { file: 'sitemap.xml', type: 'application/xml' },
+  '/robots.txt':  { file: 'robots.txt',  type: 'text/plain' },
+};
+
 const SECURITY_HEADERS = {
   'Content-Type': 'text/html; charset=utf-8',
   'Cache-Control': 'public, max-age=3600',
@@ -30,6 +35,24 @@ const server = http.createServer((req, res) => {
   if (!['GET', 'HEAD'].includes(req.method)) {
     res.writeHead(405, { 'Allow': 'GET, HEAD', ...SECURITY_HEADERS });
     res.end();
+    return;
+  }
+
+  const staticFile = STATIC_FILES[req.url];
+  if (staticFile) {
+    fs.readFile(path.join(__dirname, staticFile.file), (err, data) => {
+      if (err) {
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        res.end('Not found');
+        return;
+      }
+      res.writeHead(200, {
+        'Content-Type': staticFile.type,
+        'Cache-Control': 'public, max-age=86400',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      res.end(data);
+    });
     return;
   }
 
